@@ -113,6 +113,25 @@ public final class FtbClaimBridge {
     private static UUID owner(Object claim) throws ReflectiveOperationException {
         return (UUID)call(call(claim,"getTeamData"),"getTeamId");
     }
+    /** Read only: keep only claimed chunks belonging to a live FTB party. */
+    static Set<ChunkPos> ownedChunks(ServerLevel level, UUID party, List<ChunkPos> candidates)
+        throws ReflectiveOperationException {
+        Class<?> teamsClass=Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI");
+        Object teams=call(teamsClass.getMethod("api").invoke(null),"getManager");
+        if(!(call(teams,"getTeamByID",party) instanceof Optional<?> found) || found.isEmpty()
+            || !Boolean.TRUE.equals(call(found.get(),"isPartyTeam")))return Set.of();
+        Class<?> managerType=Class.forName("dev.ftb.mods.ftbchunks.data.ClaimedChunkManagerImpl");
+        Object manager=managerType.getMethod("getInstance").invoke(null);
+        Class<?> posType=Class.forName("dev.ftb.mods.ftblibrary.math.ChunkDimPos");
+        var constructor=posType.getConstructor(net.minecraft.resources.ResourceKey.class,ChunkPos.class);
+        var getChunk=managerType.getMethod("getChunk",posType);
+        var owned=new HashSet<ChunkPos>();
+        for (ChunkPos candidate:candidates) {
+            Object claim=getChunk.invoke(manager,constructor.newInstance(level.dimension(),candidate));
+            if(claim!=null && party.equals(owner(claim)))owned.add(candidate);
+        }
+        return owned;
+    }
     public static Result claim(ServerLevel level, UUID team,int cx,int cz,int radius,
                                 BaseProtectionSavedData.Record record,CommandSourceStack src,
                                 BaseProtectionSavedData saved) {
@@ -175,8 +194,10 @@ public final class FtbClaimBridge {
                 // claim must not remain as a permanent ghost. Never unclaim foreign teams.
                 boolean exists = existing != null;
                 boolean stillOwned = exists && team.equals(owner(existing));
-                if (CoreClaimCleanupPolicy.decide(exists, stillOwned)
-                    == CoreClaimCleanupPolicy.Action.FORGET_OBSOLETE_RECEIPT) {
+                boolean manuallyLoaded = stillOwned && Boolean.TRUE.equals(call(existing,"isForceLoaded"));
+                if (CoreClaimCleanupPolicy.decide(exists, stillOwned, manuallyLoaded)
+                    != CoreClaimCleanupPolicy.Action.UNCLAIM_OWN) {
+                    // Preserve manually loaded claims as regular FTB claims.
                     record.createdClaims.remove(k); saved.changed(); continue;
                 }
                 if(success(api.unclaim().invoke(api.teamData(),src,cdp,false,false))) {

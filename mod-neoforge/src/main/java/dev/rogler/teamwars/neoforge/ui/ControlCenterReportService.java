@@ -9,6 +9,7 @@ import dev.rogler.teamwars.neoforge.RoglerTeamWarsMod;
 import dev.rogler.teamwars.neoforge.base.BaseCoreSavedData;
 import dev.rogler.teamwars.neoforge.protection.BaseProtectionSavedData;
 import dev.rogler.teamwars.neoforge.protection.FtbClaimBridge;
+import dev.rogler.teamwars.neoforge.protection.CoreChunkTickets;
 import dev.rogler.teamwars.neoforge.protection.FtbChunkStatusReader;
 import dev.rogler.teamwars.neoforge.teams.FtbPartyReader;
 import net.minecraft.commands.CommandSource;
@@ -172,7 +173,7 @@ public final class ControlCenterReportService {
             +" | frei: "+DiagnosticPolicy.remaining(status.marked(),status.maxForced()));
         row(rows,"Offline-Forceload (FTB)",DiagnosticPolicy.yesNo(status.offline())+"; Regelstatus, kein Ticketnachweis");
         row(rows,"FTB-Forceload-Modus",ftbMode());
-        row(rows,"Core-eigene Ticketquote","Noch nicht implementiert; obige Quote gehoert FTB Chunks");
+        row(rows,"Core-eigene Ticketquote",CoreChunkTickets.summary(target));
         if(!placed)row(rows,"Corezone","Kein platzierter Overworld-Core; keine Chunk-Abfrage");
         else {
             long own=status.zone().stream().filter(c->c.owner().equals("eigen")).count();
@@ -184,7 +185,9 @@ public final class ControlCenterReportService {
         row(rows,"Bedeutung","Markierung = FTB-Wunsch; FTB-API = Regelstatus; geladen = Chunk im Speicher, kein Tick-/Maschinennachweis");
         for(var chunk:status.zone())row(rows,"Chunk "+chunk.x()+", "+chunk.z(),
             "Claim: "+chunk.owner()+" | markiert: "+DiagnosticPolicy.yesNo(chunk.marked())
-            +" | FTB-API: "+DiagnosticPolicy.yesNo(chunk.eligible())+" | geladen: "+DiagnosticPolicy.yesNo(chunk.loaded()));
+            +" | FTB-API: "+DiagnosticPolicy.yesNo(chunk.eligible())
+            +" | Core-Ticket: "+DiagnosticPolicy.yesNo(CoreChunkTickets.ownsTicket(target,chunk.x(),chunk.z()))
+            +" | geladen: "+DiagnosticPolicy.yesNo(chunk.loaded()));
         return new Snapshot(kind,target,"Claims & Chunkloading",server.getTickCount(),rows);
     }
     private static String ftbMode() {

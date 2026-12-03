@@ -52,6 +52,11 @@ public static Config baseConfig(){return new Config();}public static Config prot
 public class BaseCoreSavedData {public static BaseCoreSavedData get(Object s,Object z,int c){return new BaseCoreSavedData();}public dev.rogler.teamwars.core.base.BaseCoreLedger ledger(){return new dev.rogler.teamwars.core.base.BaseCoreLedger();}}''',
 'dev/rogler/teamwars/neoforge/protection/BaseProtectionSavedData.java': '''package dev.rogler.teamwars.neoforge.protection;
 public class BaseProtectionSavedData {public static class Record {public java.util.Set<Long> createdClaims=new java.util.HashSet<>();}public static BaseProtectionSavedData get(Object s){return new BaseProtectionSavedData();}public Record team(java.util.UUID id){return null;}}''',
+ 'dev/rogler/teamwars/neoforge/protection/CoreChunkTickets.java': """package dev.rogler.teamwars.neoforge.protection;
+public class CoreChunkTickets {
+    public static String summary(java.util.UUID team) {return "0 / 0";}
+    public static boolean ownsTicket(java.util.UUID team,int x,int z) {return false;}
+}""",
 'dev/rogler/teamwars/neoforge/protection/FtbClaimBridge.java': '''package dev.rogler.teamwars.neoforge.protection;
 public class FtbClaimBridge {public static java.util.UUID resynced;public static String refreshOwnClaimView(Object p,java.util.UUID team){resynced=team;return "FTB resync sent to authorized member";}}''',
 'com/mojang/brigadier/exceptions/CommandSyntaxException.java': 'package com.mojang.brigadier.exceptions; public class CommandSyntaxException extends Exception {}',

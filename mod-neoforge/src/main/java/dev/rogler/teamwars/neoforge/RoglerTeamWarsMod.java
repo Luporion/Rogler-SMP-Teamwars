@@ -24,6 +24,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import dev.rogler.teamwars.neoforge.voice.TeamRadio;
+import dev.rogler.teamwars.neoforge.protection.CoreChunkTickets;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -41,10 +45,10 @@ import java.nio.file.Path;
 @Mod(RoglerTeamWarsMod.MOD_ID)
 public final class RoglerTeamWarsMod {
     public static final String MOD_ID = "roglerteamwars";
-    public static final String VERSION = "0.9.0";
+    public static final String VERSION = "0.9.2";
     private static final java.util.concurrent.atomic.AtomicBoolean TEAM_CHANGED = new java.util.concurrent.atomic.AtomicBoolean();
 
-    public static void teamMembershipChanged() { TEAM_CHANGED.set(true); }
+    public static void teamMembershipChanged() { TeamRadio.invalidate(); TEAM_CHANGED.set(true); }
     private static RoglerTeamWarsMod INSTANCE;
     private BaseCoreConfig baseConfig = BaseCoreConfig.DEFAULT;
     private dev.rogler.teamwars.neoforge.base.CorePowerConfig powerConfig = dev.rogler.teamwars.neoforge.base.CorePowerConfig.DEFAULT;
@@ -80,7 +84,10 @@ public final class RoglerTeamWarsMod {
     private final TeamScoreboardSync scoreboard = new TeamScoreboardSync();
     private String configResult = "Not loaded";
 
-    public RoglerTeamWarsMod(IEventBus modBus) {
+    public RoglerTeamWarsMod(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, TeamRadio.CONFIG, "roglercore-radio.toml");
+        container.registerConfig(ModConfig.Type.SERVER, CoreChunkTickets.CONFIG, "roglercore-chunkloading.toml");
+        modBus.addListener(CoreChunkTickets::register);
         INSTANCE = this;
         BaseCoreRegistries.register(modBus);
         modBus.addListener(dev.rogler.teamwars.neoforge.map.TeamIntelNetwork::register);
@@ -105,6 +112,7 @@ public final class RoglerTeamWarsMod {
     @SubscribeEvent
     public void started(ServerStartedEvent event) {
         activeServer = event.getServer();
+        TeamRadio.start(activeServer);
         dev.rogler.teamwars.neoforge.protection.BaseGuardService.resetRuntimeState();
         dev.rogler.teamwars.neoforge.map.ExplorationService.start(activeServer);
         dev.rogler.teamwars.neoforge.map.TeamIntelService.reset();
@@ -136,6 +144,8 @@ public final class RoglerTeamWarsMod {
 
     @SubscribeEvent
     public void stopping(ServerStoppingEvent event) {
+        TeamRadio.stop();
+        CoreChunkTickets.stop(event.getServer());
         dev.rogler.teamwars.neoforge.map.ExplorationService.stop();
         dev.rogler.teamwars.neoforge.map.TeamIntelService.reset();
         dev.rogler.teamwars.neoforge.map.TeamWaypointService.clear();
@@ -153,6 +163,7 @@ public final class RoglerTeamWarsMod {
     public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (activeServer != null && event.getEntity() instanceof ServerPlayer player) {
             scoreboard.refresh(player.getServer(), settings);
+            TeamRadio.refresh(player.getServer());
             // v0.7.3: do not send Xaero fair-play marker: it disables Cave Mode.
             // Enforce radar OFF with both Xaero server_profiles instead.
         }
@@ -161,6 +172,7 @@ public final class RoglerTeamWarsMod {
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            TeamRadio.logout(player.getUUID());
             dev.rogler.teamwars.neoforge.map.ExplorationService.logout(player.getUUID());
             dev.rogler.teamwars.neoforge.map.TeamIntelService.logout(player.getUUID());
             dev.rogler.teamwars.neoforge.map.TeamWaypointService.logout(player.getUUID());
@@ -173,6 +185,7 @@ public final class RoglerTeamWarsMod {
     public void tick(ServerTickEvent.Post event) {
         if (activeServer == null) return;
         boolean teamChanged = TEAM_CHANGED.getAndSet(false);
+        if (teamChanged || activeServer.getTickCount() % 20 == 0) TeamRadio.refresh(activeServer);
         dev.rogler.teamwars.neoforge.map.ExplorationService.tick(activeServer, teamChanged);
         dev.rogler.teamwars.neoforge.map.TeamIntelService.tick(activeServer, teamChanged);
         dev.rogler.teamwars.neoforge.map.TeamWaypointService.tick(activeServer, teamChanged);
@@ -190,6 +203,8 @@ public final class RoglerTeamWarsMod {
         // no force-loading and no cross-team block edits.
         if (activeServer.getTickCount() % 20 == 0)
             dev.rogler.teamwars.neoforge.protection.BaseGuardService.verifyPhysicalCores(activeServer);
+        if (activeServer.getTickCount() % 20 == 0)
+            CoreChunkTickets.tick(activeServer);
         // Existing FTB claims are already authoritative; a five-minute audit is
         // sufficient for self-healing manual unclaims without polling FTB every minute.
         // Core placement and explicit admin sync still reconcile immediately.
@@ -287,6 +302,7 @@ public final class RoglerTeamWarsMod {
                 .then(Commands.literal("zone").executes(ctx -> dev.rogler.teamwars.neoforge.map.ExplorationService.zone(ctx.getSource())))
                 .then(Commands.literal("session").executes(ctx -> dev.rogler.teamwars.neoforge.map.ExplorationService.sessionStatus(ctx.getSource())))
                 .executes(ctx -> dev.rogler.teamwars.neoforge.map.ExplorationService.status(ctx.getSource())))
+            .then(TeamRadio.command())
             .then(Commands.literal("team")
                 .then(dev.rogler.teamwars.neoforge.teams.FtbTeamManagement.command())
                 .executes(ctx -> ownTeam(ctx.getSource()))

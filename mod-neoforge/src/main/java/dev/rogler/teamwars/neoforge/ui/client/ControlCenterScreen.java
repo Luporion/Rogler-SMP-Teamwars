@@ -273,7 +273,10 @@ public final class ControlCenterScreen extends Screen {
     }
     private void team(){
         button("Teamverwaltung",x,y,bodyWidth,()->openTeamReport("team",null));y+=23;
-        button("FTB-Teams-Berechtigungen (Hilfe)",x,y,bodyWidth,()->sendCommand("teamwars team help"));y+=23;
+        int third=(bodyWidth-12)/3;
+        button("Teamrechte",x,y,third,()->sendCommand("teamwars team help"));
+        button("Funk an",x+third+6,y,third,()->sendCommand("teamwars radio on"));
+        button("Funk aus",x+2*(third+6),y,third,()->sendCommand("teamwars radio off"));y+=23;
         button("Kriegspunkte ansehen",x,y,bodyWidth,()->sendCommand("teamwars war scores"));y+=23;
         button("Team-Marker und Wegpunkte",x,y,bodyWidth,()->page(Page.WAYPOINTS));y+=23;
         button("Kartenabgleich",x,y,bodyWidth,()->page(Page.MAP));y+=23;

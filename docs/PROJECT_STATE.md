@@ -1,6 +1,6 @@
 # Rogler Core – aktueller Projektstatus
 
-Stand: **12. November 2026**. **v0.9.0** basiert auf dem v0.8.9-Commit `a04bfe22`. Der Terminalexport bestätigt beide v0.8.9-GitHub-Workflows.
+Stand **3. Dezember 2026**. Der Entwicklungsstand **v0.9.2** basiert auf dem bestätigten Serverstand v0.9.0 (GitHub-Commit `66423a63`). Der kumulative Patch enthält optionalen FTB-Teamfunk und separat verwaltete Core-Tickets. Beide sind standardmäßig aus. Karten- und Mehrspielerabnahme bleiben offen. [Release v0.9.2](releases/v0.9.2.md).
 
 ## v0.9.0
 

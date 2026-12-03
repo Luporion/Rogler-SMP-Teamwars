@@ -1,6 +1,14 @@
-# Testmatrix – aktueller Stand v0.9.0
+# Testmatrix – aktueller Stand v0.9.2
 
 Stand: 12. November 2026.
+
+## v0.9.2 Core-Tickets und Teamfunk
+
+| Prüfung | Abnahme |
+|---|---|
+| Core-Quote, Offline-Regel und manuelle FTB-Tickets | Quote mit platzierter Basis prüfen, Team abmelden, Core packen und denselben Weltstand neu starten. Manuelle FTB-Markierung bleibt beim Freigeben der Core-Tickets erhalten. |
+| Funk mit mehreren Clients | Zwei FTB-Teams, getrennte Dimensionen, normaler Näherungschat, Funk, Teamwechsel, Zuhörer stumm schalten und Rejoin. |
+| Last auf dem vollständigen Modpack | Baseline und zusätzliche Core-Tickets bei gleicher Spielerzahl und Maschinenlast vergleichen. Create Power Loader und Compact Machines separat prüfen. |
 
 ## v0.9.0 Kartenabgleich
 

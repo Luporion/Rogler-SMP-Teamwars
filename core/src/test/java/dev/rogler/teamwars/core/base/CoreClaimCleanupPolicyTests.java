@@ -8,6 +8,10 @@ public class CoreClaimCleanupPolicyTests {
             boolean safe=(action==CoreClaimCleanupPolicy.Action.UNCLAIM_OWN)==(exists&&owned);
             if(!safe)throw new AssertionError("claim ownership cleanup");n++;
         }
-        System.out.println("v0.6.2 CoreClaimCleanupPolicyTests: "+n+" checks OK");
+        if (CoreClaimCleanupPolicy.decide(true,true,true) != CoreClaimCleanupPolicy.Action.KEEP_MANUALLY_LOADED)
+            throw new AssertionError("manual FTB load must survive Core claim cleanup");
+        if (CoreClaimCleanupPolicy.decide(true,false,true) != CoreClaimCleanupPolicy.Action.FORGET_OBSOLETE_RECEIPT)
+            throw new AssertionError("foreign FTB load cannot transfer an obsolete receipt");
+        System.out.println("v0.9.2 CoreClaimCleanupPolicyTests: "+(n+2)+" checks OK");
     }
 }

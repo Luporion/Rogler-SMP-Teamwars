@@ -55,7 +55,7 @@ Für die vollständige Kartenabnahme fehlen der widerrufbare Renderer für berei
 
 ## 3. Weitere Versionen
 
-Die folgenden Nummern sind die geplante Reihenfolge, keine bereits begonnenen Implementierungen. Jede Version soll eine klar abgegrenzte Funktion liefern.
+Teamfunk und Core-Chunkloading sind im kumulativen Patch v0.9.2 enthalten. Beide sind standardmäßig deaktiviert. Die Mehrspielerabnahme steht aus. Die nächste geplante Version ist v0.9.3.
 
 | Version | Schwerpunkt | Geplanter Nutzen | Wichtigste Abnahme |
 |---|---|---|---|
